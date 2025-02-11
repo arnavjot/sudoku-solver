@@ -74,9 +74,11 @@ These instructions will get you a copy of the project up and running on your loc
 ## Sample Screenshots
 
 * **Unsolved Sudoku**
+  
 ![image](https://github.com/user-attachments/assets/97dd48fe-9be7-4bf6-b0bd-d9171b4d5349)
 
 * **Solved Sudoku**
+
 ![image](https://github.com/user-attachments/assets/bc8b7953-fa5c-4b45-a4ea-332191f3cb3a)
 
 

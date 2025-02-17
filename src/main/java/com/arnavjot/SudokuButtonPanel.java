@@ -36,6 +36,11 @@ public class SudokuButtonPanel extends JPanel {
             }
         }
 
+        if (!SudokuSolver.isValidBoard(board)) {
+            JOptionPane.showMessageDialog(this, "Some digits repeat in a row, column or box.", "Invalid board", JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+
         SudokuSolver solver = new SudokuSolver();
         if (solver.solveSudoku(board)) {
             for (int row = 0; row < 9; row++) {
@@ -122,6 +127,10 @@ public class SudokuButtonPanel extends JPanel {
                     {7, 0, 0, 0, 1, 0, 3, 9, 0}
             }
     };
+
+    static int[][][] builtInPuzzles() {
+        return RANDOM_PUZZLES;
+    }
 
     private void generateRandomPuzzle() {
         clearBoard();

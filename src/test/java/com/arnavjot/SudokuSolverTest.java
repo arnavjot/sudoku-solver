@@ -90,4 +90,101 @@ class SudokuSolverTest {
         board[5][8] = 9;
         assertFalse(new SudokuSolver().solveSudoku(board));
     }
+
+    @Test
+    void rejectsBoardsWhoseGivenDigitsClash() {
+        int[][] board = copy(CLASSIC);
+        board[0][2] = 5;                         // a second 5 in row 0
+        assertFalse(SudokuSolver.isValidBoard(board));
+        assertFalse(new SudokuSolver().solveSudoku(board));
+        assertEquals(5, board[0][2]);
+        assertEquals(0, board[0][3]);            // nothing else was filled in
+    }
+
+    @Test
+    void rejectsDigitsOutsideOneToNine() {
+        int[][] board = copy(CLASSIC);
+        board[0][2] = 12;
+        assertFalse(SudokuSolver.isValidBoard(board));
+    }
+
+    @Test
+    void rejectsBoardsThatAreNotNineByNine() {
+        assertThrows(IllegalArgumentException.class, () -> new SudokuSolver().solveSudoku(new int[8][9]));
+        assertThrows(IllegalArgumentException.class, () -> new SudokuSolver().solveSudoku(new int[9][8]));
+    }
+
+    @Test
+    void unsolvableBoardIsLeftUnchanged() {
+        int[][] board = new int[9][9];
+        for (int c = 0; c < 8; c++) board[0][c] = c + 1;
+        board[5][8] = 9;
+        int[][] before = copy(board);
+        assertFalse(new SudokuSolver().solveSudoku(board));
+        assertArrayEquals(before, board);
+    }
+
+    @Test
+    void solvesAHardPuzzleQuickly() {
+        // "AI Escargot", often called one of the hardest Sudokus.
+        int[][] board = {
+                {1, 0, 0, 0, 0, 7, 0, 9, 0},
+                {0, 3, 0, 0, 2, 0, 0, 0, 8},
+                {0, 0, 9, 6, 0, 0, 5, 0, 0},
+                {0, 0, 5, 3, 0, 0, 9, 0, 0},
+                {0, 1, 0, 0, 8, 0, 0, 0, 2},
+                {6, 0, 0, 0, 0, 4, 0, 0, 0},
+                {3, 0, 0, 0, 0, 0, 0, 1, 0},
+                {0, 4, 0, 0, 0, 0, 0, 0, 7},
+                {0, 0, 7, 0, 0, 0, 3, 0, 0}
+        };
+        assertTimeoutPreemptively(java.time.Duration.ofSeconds(2),
+                () -> assertTrue(new SudokuSolver().solveSudoku(board)));
+        assertTrue(isCompleteAndValid(board));
+    }
+
+    @Test
+    void solvesAPuzzleMadeToDefeatBruteForce() {
+        // Its first row is 987654321, so trying 1..9 in order guesses wrong for a very long time.
+        // The old solver took about 5 s on this; choosing the fewest-candidates cell takes milliseconds.
+        int[][] board = parse("..............3.85..1.2.......5.7.....4...1...9.......5......73..2.1........4...9");
+        assertTimeoutPreemptively(java.time.Duration.ofSeconds(1),
+                () -> assertTrue(new SudokuSolver().solveSudoku(board)));
+        assertTrue(isCompleteAndValid(board));
+    }
+
+    static int[][] parse(String s) {
+        int[][] b = new int[9][9];
+        for (int i = 0; i < 81; i++) {
+            char ch = s.charAt(i);
+            b[i / 9][i % 9] = ch == '.' ? 0 : ch - '0';
+        }
+        return b;
+    }
+
+    @Test
+    void countsSolutions() {
+        SudokuSolver solver = new SudokuSolver();
+        assertEquals(1, solver.countSolutions(CLASSIC, 2));
+        assertEquals(2, solver.countSolutions(new int[9][9], 2));   // stops at the limit
+        int[][] clash = copy(CLASSIC);
+        clash[0][2] = 5;
+        assertEquals(0, solver.countSolutions(clash, 2));
+    }
+
+    @Test
+    void countingDoesNotChangeTheBoard() {
+        int[][] board = copy(CLASSIC);
+        new SudokuSolver().countSolutions(board, 2);
+        assertArrayEquals(CLASSIC, board);
+    }
+
+    @Test
+    void solvesEveryBuiltInPuzzle() {
+        for (int[][] puzzle : SudokuButtonPanel.builtInPuzzles()) {
+            int[][] board = copy(puzzle);
+            assertTrue(new SudokuSolver().solveSudoku(board));
+            assertTrue(isCompleteAndValid(board));
+        }
+    }
 }

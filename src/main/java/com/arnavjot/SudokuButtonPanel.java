@@ -2,19 +2,20 @@ package com.arnavjot;
 
 import javax.swing.*;
 import java.awt.*;
-import java.util.Random;
 
 public class SudokuButtonPanel extends JPanel {
 
     private final SudokuBoardPanel boardPanel;
+    private final SudokuGenerator generator = new SudokuGenerator();
+    private final JComboBox<Difficulty> difficultyBox = new JComboBox<>(Difficulty.values());
     public SudokuButtonPanel(SudokuBoardPanel boardPanel) {
         this.boardPanel = boardPanel;
-        setLayout(new GridLayout(1, 4, 5, 5));
+        setLayout(new GridLayout(1, 5, 5, 5));
 
         JButton solveButton = new JButton("Solve");
         JButton resetButton = new JButton("Reset");
         JButton clearButton = new JButton("Clear");
-        JButton randomButton = new JButton("Random Puzzle");
+        JButton randomButton = new JButton("New Puzzle");
 
         solveButton.addActionListener(e -> solveSudoku());
         resetButton.addActionListener(e -> resetBoard());
@@ -24,6 +25,7 @@ public class SudokuButtonPanel extends JPanel {
         add(solveButton);
         add(resetButton);
         add(clearButton);
+        add(difficultyBox);
         add(randomButton);
     }
 
@@ -81,62 +83,9 @@ public class SudokuButtonPanel extends JPanel {
         }
     }
 
-    private static final int[][][] RANDOM_PUZZLES = {
-            {
-                    {5, 3, 0, 0, 7, 0, 0, 0, 0},
-                    {6, 0, 0, 1, 9, 5, 0, 0, 0},
-                    {0, 9, 8, 0, 0, 0, 0, 6, 0},
-                    {8, 0, 0, 0, 6, 0, 0, 0, 3},
-                    {4, 0, 0, 8, 0, 3, 0, 0, 1},
-                    {7, 0, 0, 0, 2, 0, 0, 0, 6},
-                    {0, 6, 0, 0, 0, 0, 2, 8, 0},
-                    {0, 0, 0, 4, 1, 9, 0, 0, 5},
-                    {0, 0, 0, 0, 8, 0, 0, 7, 9}
-            },
-            {
-                    {0, 0, 6, 0, 0, 0, 0, 0, 1},
-                    {0, 7, 0, 0, 6, 0, 0, 5, 0},
-                    {8, 0, 0, 1, 0, 3, 2, 0, 0},
-                    {0, 0, 5, 0, 4, 0, 8, 0, 0},
-                    {0, 4, 0, 7, 0, 2, 0, 9, 0},
-                    {0, 0, 8, 0, 1, 0, 7, 0, 0},
-                    {0, 0, 1, 2, 0, 5, 0, 0, 3},
-                    {0, 6, 0, 0, 7, 0, 0, 8, 0},
-                    {2, 0, 0, 0, 0, 0, 4, 0, 0}
-            },
-            {
-                    {1, 0, 0, 0, 8, 0, 0, 0, 9},
-                    {0, 5, 0, 6, 0, 1, 0, 2, 0},
-                    {0, 0, 0, 5, 0, 3, 0, 0, 0},
-                    {0, 9, 6, 1, 0, 4, 8, 3, 0},
-                    {3, 0, 0, 0, 6, 0, 0, 0, 5},
-                    {0, 1, 5, 9, 0, 8, 4, 6, 0},
-                    {0, 0, 0, 7, 0, 5, 0, 0, 0},
-                    {0, 8, 0, 3, 0, 9, 0, 7, 0},
-                    {5, 0, 0, 0, 1, 0, 0, 0, 3}
-            },
-            {
-                    {0, 7, 5, 0, 0, 0, 0, 0, 0},
-                    {0, 2, 3, 0, 0, 0, 0, 0, 0},
-                    {8, 0, 0, 0, 0, 0, 0, 0, 0},
-                    {5, 0, 0, 0, 0, 0, 0, 0, 0},
-                    {0, 4, 0, 0, 0, 0, 0, 0, 0},
-                    {0, 0, 0, 0, 0, 0, 0, 0, 3},
-                    {9, 0, 0, 4, 0, 0, 0, 0, 7},
-                    {0, 6, 0, 0, 7, 0, 5, 8, 0},
-                    {7, 0, 0, 0, 1, 0, 3, 9, 0}
-            }
-    };
-
-    static int[][][] builtInPuzzles() {
-        return RANDOM_PUZZLES;
-    }
-
     private void generateRandomPuzzle() {
         clearBoard();
-        Random rand = new Random();
-        int index = rand.nextInt(RANDOM_PUZZLES.length);
-        int[][] chosenPuzzle = RANDOM_PUZZLES[index];
+        int[][] chosenPuzzle = generator.generate((Difficulty) difficultyBox.getSelectedItem()).givens();
         int[][] initialPuzzle = boardPanel.getInitialPuzzle();
 
         for (int row = 0; row < 9; row++) {

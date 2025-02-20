@@ -178,13 +178,4 @@ class SudokuSolverTest {
         new SudokuSolver().countSolutions(board, 2);
         assertArrayEquals(CLASSIC, board);
     }
-
-    @Test
-    void solvesEveryBuiltInPuzzle() {
-        for (int[][] puzzle : SudokuButtonPanel.builtInPuzzles()) {
-            int[][] board = copy(puzzle);
-            assertTrue(new SudokuSolver().solveSudoku(board));
-            assertTrue(isCompleteAndValid(board));
-        }
-    }
 }

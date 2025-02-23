@@ -178,4 +178,26 @@ class SudokuSolverTest {
         new SudokuSolver().countSolutions(board, 2);
         assertArrayEquals(CLASSIC, board);
     }
+
+    @Test
+    void findsNoConflictsOnAValidBoard() {
+        boolean[][] conflicts = SudokuSolver.findConflicts(CLASSIC);
+        for (boolean[] row : conflicts)
+            for (boolean x : row) assertFalse(x);
+    }
+
+    @Test
+    void findsRowColumnAndBoxConflicts() {
+        int[][] board = new int[9][9];
+        board[0][0] = 4; board[0][8] = 4;       // same row
+        board[3][2] = 7; board[8][2] = 7;       // same column
+        board[6][6] = 2; board[7][7] = 2;       // same box
+        board[4][4] = 4;                         // a lone 4: no clash
+        boolean[][] k = SudokuSolver.findConflicts(board);
+        assertTrue(k[0][0] && k[0][8]);
+        assertTrue(k[3][2] && k[8][2]);
+        assertTrue(k[6][6] && k[7][7]);
+        assertFalse(k[4][4]);
+        assertFalse(k[1][1]);                    // empty cells never clash
+    }
 }

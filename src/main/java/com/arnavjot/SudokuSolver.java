@@ -40,6 +40,29 @@ public class SudokuSolver {
         return new SudokuSolver().load(copyOf(board));
     }
 
+    /**
+     * Marks every filled cell whose digit also appears elsewhere in its row, column or box.
+     * The GUI uses this to colour clashing cells red while the user types.
+     */
+    public static boolean[][] findConflicts(int[][] board) {
+        boolean[][] conflict = new boolean[9][9];
+        for (int r = 0; r < 9; r++) {
+            for (int c = 0; c < 9; c++) {
+                int d = board[r][c];
+                if (d == 0) continue;
+                for (int i = 0; i < 9; i++) {
+                    int br = r / 3 * 3 + i / 3, bc = c / 3 * 3 + i % 3;
+                    if ((i != c && board[r][i] == d) || (i != r && board[i][c] == d)
+                            || ((br != r || bc != c) && board[br][bc] == d)) {
+                        conflict[r][c] = true;
+                        break;
+                    }
+                }
+            }
+        }
+        return conflict;
+    }
+
     /** Number of guesses the last call made (useful for comparing puzzle difficulty). */
     public long getSteps() {
         return steps;

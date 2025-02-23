@@ -7,20 +7,26 @@ public class SudokuGUI extends JFrame {
 
     public SudokuGUI() {
         setTitle("Sudoku Solver");
-        setSize(650, 650);
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        setLocationRelativeTo(null);
 
         SudokuBoardPanel boardPanel = new SudokuBoardPanel();
+        boardPanel.setPreferredSize(new Dimension(540, 540));
         SudokuButtonPanel buttonPanel = new SudokuButtonPanel(boardPanel);
 
-        add(boardPanel, BorderLayout.CENTER);
-        add(buttonPanel, BorderLayout.SOUTH);
+        JPanel content = new JPanel(new BorderLayout());
+        content.setBorder(BorderFactory.createEmptyBorder(12, 12, 12, 12));
+        content.add(boardPanel, BorderLayout.CENTER);
+        content.add(buttonPanel, BorderLayout.SOUTH);
+        setContentPane(content);
 
+        buttonPanel.newPuzzle();
+        pack();
+        setLocationRelativeTo(null);
         setVisible(true);
     }
 
     public static void main(String[] args) {
-        new SudokuGUI();
+        // Swing must be created on the Event Dispatch Thread.
+        SwingUtilities.invokeLater(SudokuGUI::new);
     }
 }

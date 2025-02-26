@@ -1,111 +1,90 @@
 # Sudoku Solver (Java)
 
-A simple Sudoku game implemented in Java using the Swing GUI toolkit. This project features an interactive grid, a solving algorithm, input validation, and random puzzle generation.
+[![CI](https://github.com/arnavjot/sudoku-solver/actions/workflows/ci.yml/badge.svg)](https://github.com/arnavjot/sudoku-solver/actions/workflows/ci.yml)
+
+A Sudoku game and solver in Java Swing. It makes new puzzles that always have exactly one solution, shows clashing digits in red as you type, gives hints, checks your answers, and solves any valid puzzle, including ones made to beat brute force, in milliseconds.
+
+## Screenshots
+
+<p>
+  <img src="docs/screenshots/new-puzzle.png" width="270" alt="A new Hard puzzle with 26 givens">
+  <img src="docs/screenshots/clash.png" width="270" alt="Two 5s in the same row shown in red">
+  <img src="docs/screenshots/solved.png" width="270" alt="The solved grid, with the solver's digits in blue">
+</p>
+
+A new Hard puzzle (26 givens) · a clash shown in red as it's typed · solved (the solver's digits are in blue, your own in black).
 
 ## Features
 
-*   **Interactive GUI:** A graphical user interface built with Java Swing.
-*   **9x9 Grid:**  Allows users to input numbers into a standard 9x9 Sudoku grid.
-*   **Input Validation:** Enforces that only digits (1-9) can be entered into the grid.
-*   **Solving Algorithm:** Implements a backtracking algorithm to solve Sudoku puzzles automatically.
-*   **Random Puzzle Generation:**  Provides a selection of pre-defined Sudoku puzzles that can be loaded randomly.
-*   **Game Controls:**  Buttons for solving, resetting to the initial state, clearing the entire board, and loading a random puzzle.
+- **New puzzles at three levels:** Easy (40 givens), Medium (32) and Hard (26). Every puzzle has exactly one solution.
+- **Live clash check:** a digit that repeats in its row, column or 3×3 box turns red at once.
+- **Hint:** fills in the empty cell with the fewest possible digits (the one a person would solve next).
+- **Check:** compares your digits with the real solution, marks wrong ones red and says how many cells are left.
+- **Solve:** fills the rest in blue. If the digits on the board clash, or lead to no solution, it says so instead of failing silently.
+- **Clear:** gives an empty grid, so you can type in a puzzle from a newspaper or another app and solve it.
+- **Reset**, arrow-key movement between cells, and input that only accepts one digit from 1 to 9.
 
-## Getting Started
+## How the solver works
 
-These instructions will get you a copy of the project up and running on your local machine.
+It is a backtracking search: put a digit in an empty cell, carry on, and undo it if it leads to a dead end. Two changes make it much faster than trying 1 to 9 in every cell from left to right:
 
-### Prerequisites
+1. **Bitmasks.** Each row, column and box keeps a 9-bit number of the digits it already uses. The digits allowed in a cell are `~(row | col | box)`, so checking a digit is one bit operation instead of reading 27 cells.
+2. **Fewest candidates first.** At each step it fills the empty cell with the fewest allowed digits. A cell with one option is a forced move; a cell with zero means this path is dead, so it backs up at once instead of filling more cells first.
 
-*   **Java Development Kit (JDK):** You need to have a JDK installed. It's recommended to use Java 8 or later. You can download it from [Oracle's website](https://www.oracle.com/java/technologies/javase-downloads.html) or use an open-source distribution like [OpenJDK](https://openjdk.java.net/).
-*   **(Optional) Integrated Development Environment (IDE):**  While not strictly required, using an IDE like [IntelliJ IDEA](https://www.jetbrains.com/idea/), [Eclipse](https://www.eclipse.org/), or [NetBeans](https://netbeans.apache.org/) will make development and running the project much easier.
+Before searching, it checks the board: digits outside 1 to 9, or a digit repeated in a row, column or box, return "no solution" straight away.
 
-### Building and Running the Game
+Timed with a small benchmark (best of 5 runs each):
 
-1.  **Clone the repository:**
+| Puzzle | Old solver (1 to 9 in order) | New solver |
+|---|---|---|
+| Classic newspaper puzzle | ~1 ms | 0.05 ms |
+| "AI Escargot" (a famous hard one) | 0.9 ms | 0.2 ms |
+| A puzzle made to defeat brute force (its answer's first row is 987654321) | **5.3 s** | **7 ms** |
 
-    ```
-    git clone https://github.com/YourUsername/YourRepositoryName.git
-    ```
+## How puzzles are generated
 
-    Replace `YourUsername` with your GitHub username and `YourRepositoryName` with the name of your repository.
+1. **A random full grid.** The three 3×3 boxes on the diagonal share no row or column, so each is filled with a shuffled 1 to 9. The solver then fills in the rest.
+2. **Remove digits, keeping one solution.** Visit the 81 cells in random order and blank each one. Then count solutions, stopping at 2: if there is still exactly one, keep the blank; otherwise put the digit back. Stop when the difficulty's number of givens is reached.
 
-2.  **Navigate to the project directory:**
+A Hard puzzle takes about 1 ms. In 500 runs, 491 reached exactly 26 givens; the rest stopped at 27 or 28 because no more digits could go without allowing a second solution.
 
-    ```
-    cd YourRepositoryName
-    ```
+## Run it
 
-3.  **Compile the Java code:**
+You need JDK 17 or later and Maven.
 
-    ```
-    javac com/arnavjot/SudokuGUI.java
-    ```
+```bash
+git clone https://github.com/arnavjot/sudoku-solver.git
+cd sudoku-solver
+mvn package
+java -jar target/sudoku-solver-1.0.jar
+```
 
-    (Make sure you are in the root directory of the project, *containing* the `com` directory. If compilation fails, check your `CLASSPATH` environment variable.)
+Or open the folder in IntelliJ IDEA (it picks up `pom.xml`) and run `SudokuGUI`.
 
-4.  **Run the game:**
+## Tests
 
-    ```
-    java com.arnavjot.SudokuGUI
-    ```
+```bash
+mvn test
+```
 
-    This will launch the Sudoku game window.
+42 JUnit 5 tests, run on every push by GitHub Actions:
 
-### Running with an IDE (Recommended)
+- **Solver (15):** the known answer to a classic puzzle; an empty board; puzzles with no solution are left unchanged; clashing or out-of-range digits are rejected; AI Escargot and the brute-force puzzle finish within a time limit; solution counting; clash detection.
+- **Generator (19):** every level gives exactly one solution, the givens match the stored solution, Easy and Medium hit their targets, the same seed gives the same puzzle.
+- **GUI (8):** drives the real Swing panels with no window open (headless): solve, hint, check, reset, red clashes and the one-digit input filter.
 
-1.  **Import the project:**  Open your IDE and import the project as a Java project from the directory where you cloned the repository.
-2.  **Set the source folder:** Ensure that the IDE recognizes the `com` directory (or its parent) as the source folder.
-3.  **Run SudokuGUI.java:**  Right-click on the `SudokuGUI.java` file in your IDE and select "Run" or "Run As Java Application".
+## Code
 
-## Usage
+```
+src/main/java/com/arnavjot/
+  SudokuSolver.java       backtracking with bitmasks + fewest-candidates-first, solution counting, clash check
+  SudokuGenerator.java    random full grid, then remove digits while the solution stays unique
+  Difficulty.java         Easy / Medium / Hard and their number of givens
+  SudokuBoardPanel.java   the 9×9 grid: colours, input filter, arrow keys
+  SudokuButtonPanel.java  New Puzzle, Hint, Check, Solve, Reset, Clear and the status line
+  SudokuGUI.java          the window (entry point)
+src/test/java/com/arnavjot/
+  SudokuSolverTest.java, SudokuGeneratorTest.java, SudokuGuiTest.java
+```
 
-*   **Entering Numbers:** Click on the empty cells in the grid and type in digits from 1 to 9. The input is validated to prevent entering invalid characters.
-*   **Solve:** Click the "Solve" button to automatically solve the Sudoku puzzle using the backtracking algorithm.  If there is no solution, an error message will be displayed.
-*   **Reset:** Click the "Reset" button to restore the puzzle to its initial state.
-*   **Clear:** Click the "Clear" button to remove all numbers from the grid, allowing you to start with a blank board.
-*   **Random Puzzle:** Click the "Random Puzzle" button to load a new, pre-defined Sudoku puzzle.
-
-## Code Structure
-
-*   `SudokuGUI.java`:  The main class that creates the GUI, handles user interaction, and implements the Sudoku solving logic.
-*   `DigitFilter`: (Inner class) A `DocumentFilter` used to restrict input in the `JTextField`s to only digits 1-9.
-  
-## Sample Screenshots
-
-* **Unsolved Sudoku**
-  
-![image](https://github.com/user-attachments/assets/97dd48fe-9be7-4bf6-b0bd-d9171b4d5349)
-
-* **Solved Sudoku**
-
-![image](https://github.com/user-attachments/assets/bc8b7953-fa5c-4b45-a4ea-332191f3cb3a)
-
-
-## Contributing
-
-Contributions are welcome! If you'd like to contribute to this project, please follow these steps:
-
-1.  Fork the repository.
-2.  Create a new branch for your feature or bug fix.
-3.  Make your changes and commit them with descriptive commit messages.
-4.  Push your changes to your forked repository.
-5.  Submit a pull request.
-
-## Future Enhancements
-
-*   Implement a more robust puzzle generation algorithm to create Sudoku puzzles with varying difficulty levels.
-*   Add a difficulty selection option.
-*   Implement a timer to track the time taken to solve a puzzle.
-*   Improve the GUI with better styling and user experience.
-*   Add the ability to save and load puzzles.
-
-## License
-
-This project is licensed under the [MIT License](LICENSE) - see the `LICENSE` file for details. 
-
-## Acknowledgments
-
-*   Inspiration from various Sudoku implementations.
-*   Uses the Java Swing library for GUI development.
-
+The solver and generator have no Swing code, so they are tested on their own and could be reused in a web or Android app.

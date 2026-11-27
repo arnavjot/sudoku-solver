@@ -1,10 +1,9 @@
 # Sudoku Solver (Java)
 
 [![CI](https://github.com/arnavjot/sudoku-solver/actions/workflows/ci.yml/badge.svg)](https://github.com/arnavjot/sudoku-solver/actions/workflows/ci.yml)
+![Java 17](https://img.shields.io/badge/Java-17-ED8B00?logo=openjdk&logoColor=white) ![Swing](https://img.shields.io/badge/GUI-Swing-5382A1) ![Maven](https://img.shields.io/badge/Maven-C71A36?logo=apachemaven&logoColor=white) ![JUnit 5](https://img.shields.io/badge/JUnit-5-25A162?logo=junit5&logoColor=white) ![GitHub Actions](https://img.shields.io/badge/GitHub_Actions-2088FF?logo=githubactions&logoColor=white)
 
 A Sudoku game and solver in Java Swing. It makes new puzzles that always have exactly one solution, shows clashing digits in red as you type, gives hints, checks your answers, and solves any valid puzzle, including ones made to beat brute force, in milliseconds.
-
-**Stack:** Java 17 · Swing · Maven · JUnit 5 · GitHub Actions
 
 ## Screenshots
 

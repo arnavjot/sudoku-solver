@@ -4,6 +4,8 @@
 
 A Sudoku game and solver in Java Swing. It makes new puzzles that always have exactly one solution, shows clashing digits in red as you type, gives hints, checks your answers, and solves any valid puzzle, including ones made to beat brute force, in milliseconds.
 
+**Stack:** Java 17 · Swing · Maven · JUnit 5 · GitHub Actions
+
 ## Screenshots
 
 <p>
